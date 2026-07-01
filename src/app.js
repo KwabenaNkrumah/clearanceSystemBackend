@@ -3,6 +3,8 @@ const cors = require("cors");
 const app = express();
 
 const authRoute = require("./routes/auth.route");
+const testRoute = require("./routes/test.route");
+const studentRoute = require("./routes/student.route");
 
 app.use(cors());
 app.use(express.json());
@@ -15,5 +17,7 @@ app.get("/", (req, res) => {
   });
 });
 app.use("/api/auth", authRoute);
+app.use("/api/test", testRoute);
+app.use("/api/students", studentRoute);
 
 module.exports = app;
