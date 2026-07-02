@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const { verifyToken } = require("../utils/jwt");
 
 function authenticate(req, res, next) {
   try {
@@ -15,7 +16,6 @@ function authenticate(req, res, next) {
 
     //Header format: Bearer <token>
     const token = authHeader.split(" ")[1];
-
     if (!token) {
       return res.status(401).json({
         success: false,
@@ -23,7 +23,7 @@ function authenticate(req, res, next) {
       });
     }
     // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = verifyToken(token);
     console.log("Verify");
     //Attach user to request
     req.user = decoded;
