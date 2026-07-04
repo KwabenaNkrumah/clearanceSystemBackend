@@ -74,20 +74,66 @@ const getReviewById = async (reviewId, officerId) => {
 };
 
 const updateReview = async (reviewId, status, remarks = null) => {
-  status = status.toUpperCase();
   const query = `
-        UPDATE clearance_reviews
-        SET
-            status = $1,
-            review = $2,
-            reviewed_at = CURRENT_TIMESTAMP
-        WHERE review_id = $3
-        RETURNING *
-    `;
+  UPDATE clearance_reviews
+  SET
+  status = $1,
+  review = $2,
+  reviewed_at = CURRENT_TIMESTAMP
+  WHERE review_id = $3
+  RETURNING *
+  `;
+
+  status = status.toUpperCase();
 
   const result = await pool.query(query, [status, remarks, reviewId]);
+  return result.rows[0];
+};
+
+/**
+ * Get the request_id associated with a review.
+ * This helps us know which clearance request
+ * needs its overall status updated.
+ */
+const getRequestIdFromReview = async (reviewId) => {
+  const query = `
+        SELECT request_id
+        FROM clearance_reviews
+        WHERE review_id = $1
+    `;
+
+  const result = await pool.query(query, [reviewId]);
 
   return result.rows[0];
+};
+
+/**
+ * Retrieve all review records for a clearance request.
+ * We use this to determine the student's overall clearance status.
+ */
+const getReviewsByRequestId = async (requestId) => {
+  const query = `
+        SELECT status
+        FROM clearance_reviews
+        WHERE request_id = $1
+    `;
+
+  const result = await pool.query(query, [requestId]);
+
+  return result.rows;
+};
+
+/**
+ * Update the overall status of a clearance request.
+ */
+const updateOverallStatus = async (requestId, status) => {
+  const query = `
+        UPDATE clearance_requests
+        SET overall_status = $1
+        WHERE request_id = $2
+    `;
+
+  await pool.query(query, [status, requestId]);
 };
 
 module.exports = {
@@ -95,4 +141,7 @@ module.exports = {
   getAssignedRequests,
   getReviewById,
   updateReview,
+  getRequestIdFromReview,
+  getReviewsByRequestId,
+  updateOverallStatus,
 };
